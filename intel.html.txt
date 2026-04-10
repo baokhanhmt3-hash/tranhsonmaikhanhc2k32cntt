@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sơn mài Tương Bình Hiệp</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary-gold: #eab308; 
+    --soft-gold: #fde68a;
+    --accent-red: #b91c1c;   /* Đỏ Chu Sa */
+    --bg-dark: #050505;      /* Đen sâu */
+    --card-bg: rgba(23, 23, 23, 1); 
+    
+    /* --- THAY ĐỔI MÀU CHỮ TẠI ĐÂY --- */
+    --text-main: #e2e8f0;    /* Màu chữ chính: Trắng xám sang trọng */
+    --text-highlight: #fef08a; /* Màu vàng sáng cho điểm nhấn */
+    --text-muted: #94a3b8;   /* Màu chữ phụ */
+    /* ------------------------------ */
+    
+    --noise-opacity: 0.04;
+}
+
+body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    margin: 0;
+    background: var(--bg-dark);
+    color: var(--text-main); /* Áp dụng màu chữ mới */
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+}
+
+/* HIỆU ỨNG NOISE TOÀN TRANG */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    opacity: var(--noise-opacity);
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* HEADER */
+header {
+    height: 100vh;
+    background: radial-gradient(circle at center, #450a0a 0%, #050505 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-bottom: 1px solid rgba(234, 179, 8, 0.3);
+}
+
+header h1 {
+    font-size: clamp(40px, 8vw, 75px);
+    /* Chữ tiêu đề Gradient Vàng Kim */
+    background: linear-gradient(135deg, #fff 20%, var(--primary-gold) 50%, #b45309 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 15px rgba(234, 179, 8, 0.3));
+    margin: 0 0 20px 0;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+header p {
+    color: var(--soft-gold); /* Chữ phụ màu vàng dịu */
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    font-weight: 300;
+    opacity: 0.8;
+}
+
+/* SECTION */
+section {
+    padding: 100px 10%;
+    position: relative;
+}
+
+/* TIÊU ĐỀ MỤC CHÍNH */
+h2 {
+    font-size: clamp(24px, 4vw, 36px);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: var(--primary-gold); /* Tiêu đề màu vàng đậm */
+    margin-bottom: 50px;
+    text-transform: uppercase;
+}
+
+h2::after {
+    content: "";
+    height: 1px;
+    flex-grow: 1;
+    background: linear-gradient(90deg, var(--accent-red), transparent);
+}
+
+h3 {
+    color: var(--text-highlight); /* Tiêu đề phụ màu vàng sáng */
+    border-left: 4px solid var(--accent-red);
+    padding-left: 15px;
+    margin-top: 40px;
+    font-size: 22px;
+}
+
+/* GRID HỆ THỐNG */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+}
+
+/* THÀNH VIÊN */
+.member-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px;
+}
+
+@media (max-width: 1024px) {
+    .member-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .member-grid { grid-template-columns: 1fr; }
+}
+
+/* CARD */
+.card, .process-card {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: 20px;
+    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+    z-index: 1;
+    color: var(--text-main); /* Đảm bảo chữ trong card rõ ràng */
+}
+
+.card::before, .process-card::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 200%; height: 200%;
+    background: conic-gradient(transparent, transparent, transparent, var(--primary-gold));
+    transform: translate(-50%, -50%);
+    z-index: -2;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.card::after, .process-card::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    background: var(--bg-dark);
+    border-radius: 18px;
+    z-index: -1;
+}
+
+.card:hover, .process-card:hover {
+    transform: translateY(-12px);
+    border-color: transparent;
+}
+
+.card:hover::before, .process-card:hover::before {
+    opacity: 1;
+    animation: rotateGold 2s linear infinite;
+}
+
+@keyframes rotateGold {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* PROCESS SECTION */
+.process {
+    background: #0a0a0a;
+    border-top: 1px solid rgba(185, 28, 28, 0.2);
+    border-bottom: 1px solid rgba(185, 28, 28, 0.2);
+}
+
+.process-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 40px;
+}
+
+.process-card { border-radius: 2px; }
+.process-card::after { border-radius: 0; }
+
+.step-number {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: var(--accent-red);
+    font-family: serif;
+    font-weight: bold;
+    font-size: 40px;
+    opacity: 0.3;
+}
+
+/* IMAGE FRAME */
+.img-box {
+    height: 220px;
+    background: #111;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(234, 179, 8, 0.2);
+    overflow: hidden;
+}
+
+.img-box img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(20%);
+    transition: 0.6s;
+}
+
+.card:hover .img-box img {
+    filter: grayscale(0%);
+    transform: scale(1.1);
+}
+
+/* TIMELINE DỌC */
+.timeline-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    border-left: 1px solid var(--accent-red);
+    padding-left: 40px;
+    margin-left: 10px;
+}
+
+.timeline-vertical .card-wrapper { position: relative; }
+.timeline-vertical .card-wrapper::after {
+    content: '';
+    position: absolute;
+    left: -47px;
+    top: 50%;
+    width: 12px; height: 12px;
+    background: var(--bg-dark);
+    border: 2px solid var(--primary-gold);
+    border-radius: 50%;
+    z-index: 5;
+    transform: translateY(-50%);
+}
+
+/* BADGE */
+.member { text-align: center; }
+.badge {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--accent-red), #7f1d1d);
+    color: #fff; /* Chữ trên badge giữ màu trắng để dễ đọc */
+    padding: 6px 16px;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-top: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* VIDEO - ĐÃ CẬP NHẬT BO GÓC */
+.video {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    border-radius: 20px; /* Bo góc khung ngoài */
+    border: 1px solid var(--primary-gold);
+    box-shadow: 0 0 30px rgba(185, 28, 28, 0.2);
+    overflow: hidden; /* Quan trọng: Để video bên trong cũng được bo theo khung */
+}
+
+/* ANIMATION */
+.fade { opacity: 0; transform: translateY(40px); transition: 1s cubic-bezier(0.22, 1, 0.36, 1); }
+.fade.show { opacity: 1; transform: translateY(0); }
+
+footer {
+    text-align: center;
+    padding: 50px;
+    font-size: 13px;
+    color: var(--text-muted); /* Chữ footer mờ hơn */
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+/* Chỉnh màu cho các thẻ b (bold) */
+b, strong {
+    color: var(--primary-gold);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="fade">
+        <h1>Sơn mài Tương Bình Hiệp</h1>
+        <p>Di sản văn hóa phi vật thể quốc gia (2016)</p>
+    </div>
+</header>
+
+<section>
+    <h2>👥 Thành viên nhóm</h2>
+    <div class="member-grid">
+        <div class="card member fade">
+            <div class="img-box"><img src="c:\Users\admin\Pictures\Mobirise\Thành viên nhóm\z7642869295002_53e02eb0e98ca589cd2d2c97f9570ab9.jpg" alt="AVT"></div>
+            <h3>Mai Minh Tuệ</h3>
+            <span class="badge">Nhóm Trưởng</span>
+        </div>
+        <div class="card member fade">
+            <div class="img-box"><img src="c:\Users\admin\Pictures\z7667852525223_f2a709e1c4b9934aa7e81e7eabd2fb62.jpg" alt="AVT"></div>
+            <h3>Nguyễn Bảo Khánh</h3>
+            <span class="badge">Làm Website</span>
+        </div>
+        <div class="card member fade">
+            <div class="img-box"><img src="c:\Users\admin\Pictures\Mobirise\Thành viên nhóm\z7709499172293_cd5ea34d74c14e6b29f3c548dc5d16ce.jpg" alt="AVT"></div>
+            <h3>Huỳnh Bảo Lam</h3>
+            <span class="badge">Nội Dung</span>
+        </div>
+        <div class="card member fade">
+            <div class="img-box"><img src="c:\Users\admin\Pictures\Mobirise\Thành viên nhóm\z7709496050809_c6a7a566b03a5f989000e8ffd6f3f4d0.jpg" alt="AVT"></div>
+            <h3>Lê Đông Phương</h3>
+            <span class="badge">Nội Dung</span>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2>📍 Địa chỉ, lịch sử hình thành</h2>
+    <div class="card fade" style="margin-bottom: 40px; border-left: 5px solid var(--accent-red); background: rgba(185, 28, 28, 0.1);">
+        <p><b>Làng nghề sơn mài Tương Bình Hiệp (TP. Thủ Dầu Một, Bình Dương)</b> là một trong những trung tâm sơn mài lâu đời và nổi tiếng nhất Việt Nam, được công nhận là Di sản văn hóa phi vật thể quốc gia (2016).</p>
+        <p>📍 Địa điểm: Phường Tương Bình Hiệp, TP. Thủ Dầu Một, Bình Dương (cách trung tâm ~7km về phía Bắc)</p>
+        <p>🏭 Khu vực sản xuất: Hồ Văn Cống, Phan Đăng Lưu</p>
+    </div>
+
+    <h2>📜 Timeline lịch sử phát triển</h2>
+    <div class="timeline-vertical">
+        <div class="card-wrapper"><div class="card fade"><b>Thế kỷ XVIII:</b> Nghề sơn mài theo chân cư dân miền Bắc, miền Trung vào Nam lập nghiệp</div></div>
+        <div class="card-wrapper"><div class="card fade"><b>1861:</b> Địa danh Tương Bình Hiệp chính thức hình thành</div></div>
+        <div class="card-wrapper"><div class="card fade"><b>1901:</b> Thành lập Trường Mỹ thuật Thủ Dầu Một</div></div>
+        <div class="card-wrapper"><div class="card fade"><b>1945 – 1975:</b> Phát triển mạnh</div></div>
+        <div class="card-wrapper"><div class="card fade"><b>1980 – 1990:</b> Thời kỳ hưng thịnh rực rỡ</div></div>
+    </div>
+</section>
+
+<section>
+    <h2>🎨 Sản phẩm</h2>
+    <h3>🏠 Nhóm trang trí nội thất</h3>
+    <div class="grid">
+        <div class="card fade"><div class="img-box"><img src="c:\Users\admin\Pictures\TranhSonMai\lang_son_mai_tuong_binh_hiep.jpg" alt="Tranh sơn mài"></div><p>Tranh sơn mài: trang trí phòng khách, quà tặng cao cấp</p></div>
+        <div class="card fade"><div class="img-box"><img src="c:\Users\admin\Pictures\TranhSonMai\1924-10-54-28.jpg" alt="Bình hoa"></div><p>Bình hoa: trang trí, phong thủy</p></div>
+        <div class="card fade"><div class="img-box"><img src="c:\Users\admin\Pictures\TranhSonMai\bo-binh-phong-nho-bang-4-tam-son-mai-1689564900.jpg" alt="Bình phong"></div><p>Bình phong: ngăn không gian sang trọng</p></div>
+    </div>
+
+    <h3>🍽️ Nhóm sinh hoạt & quà tặng</h3>
+    <div class="grid" style="margin-top:20px;">
+        <div class="card fade"><div class="img-box"><img src="c:\Users\admin\Pictures\TranhSonMai\4_master.jpg" alt="Bát đũa"></div><p>Khay, bát, đũa: dùng ăn uống, trưng bày</p></div>
+        <div class="card fade"><div class="img-box"><img src="c:\Users\admin\Pictures\TranhSonMai\vn-11134207-7r98o-ly7c8i4hylal70_tn.jfif" alt="Hộp trà"></div><p>Hộp trang sức, hộp trà</p></div>
+        <div class="card fade"><div class="img-box"><img src="c:\Users\admin\Pictures\TranhSonMai\09Tuongbinhhiep02.jpg" alt="Tượng"></div><p>Tượng sơn mài: thờ cúng, trang trí</p></div>
+    </div>
+
+    <h3>💎 Nhóm trang sức hiện đại</h3>
+    <div class="grid" style="margin-top:20px;">
+        <div class="card fade"><div class="img-box"><img src="c:\Users\admin\Pictures\TranhSonMai\thumbnail_2_z3584785616052-509fdbed8adb0e85935ebf2e02ba310a.jpg" alt="Trang sức"></div><p>Vòng tay, dây chuyền, khuyên tai</p></div>
+    </div>
+
+    <div class="card fade" style="margin-top:25px; border-color: var(--accent-red); background: rgba(185, 28, 28, 0.05);">
+        <p>✨ <b>Đặc điểm:</b> Độ bền cao, kỹ thuật tinh xảo (cẩn ốc, vỏ trứng...)</p>
+    </div>
+</section>
+
+<section>
+    <h2>🧪 Nguyên liệu chính</h2>
+    <div class="grid">
+        <div class="card fade"><div class="img-box"><img src="c:\Users\admin\Pictures\TranhSonMai\unnamed.jpg" alt="Gỗ"></div><p>Cốt: gỗ, tre, nhựa, thạch cao</p></div>
+        <div class="card fade"><div class="img-box"><img src="c:\Users\admin\Pictures\TranhSonMai\logo-2-1-1615127922166461005109.webp" alt="Sơn ta"></div><p>Sơn ta: từ mủ cây sơn</p></div>
+        <div class="card fade"><div class="img-box"><img src="c:\Users\admin\Pictures\TranhSonMai\ngoc-trai-vien-south-sea-mau-vang.jpg" alt="Vỏ trai"></div><p>Trang trí: vỏ trai, vàng, bạc</p></div>
+    </div>
+</section>
+
+<section class="process">
+    <h2>⚙️ TÓM TẮT QUY TRÌNH LÀM TRANH SƠN MÀI</h2>
+    <div class="process-container">
+        <div class="process-card fade">
+            <div class="step-number">01</div>
+            <h3>Chuẩn bị nền</h3>
+            <ul>
+                <li>Chọn ván gỗ/vải thô chắc chắn.</li>
+                <li>Tráng lớp sơn lót (nhựa cây + đất).</li>
+                <li>Phơi khô và mài nhẵn bề mặt.</li>
+            </ul>
+        </div>
+        <div class="process-card fade">
+            <div class="step-number">02</div>
+            <h3>Phác họa</h3>
+            <ul>
+                <li>Vẽ phác thảo bằng than hoặc sơn ta.</li>
+                <li>Định hình bố cục và chi tiết chính.</li>
+            </ul>
+        </div>
+        <div class="process-card fade">
+            <div class="step-number">03</div>
+            <h3>Sơn nền – tạo cốt</h3>
+            <ul>
+                <li>Sơn nhiều lớp, mỗi lớp phải khô.</li>
+                <li>Mài nhẵn sau mỗi công đoạn.</li>
+                <li>Tạo độ bền và độ mịn cho tranh.</li>
+            </ul>
+        </div>
+        <div class="process-card fade">
+            <div class="step-number">04</div>
+            <h3>Trang trí</h3>
+            <ul>
+                <li>Dát vàng, bạc vào chi tiết.</li>
+                <li>Gắn vỏ trứng, vỏ trai tạo hiệu ứng.</li>
+                <li>Tăng độ lung linh và chiều sâu.</li>
+            </ul>
+        </div>
+        <div class="process-card fade">
+            <div class="step-number">05</div>
+            <h3>Sơn phủ – mài</h3>
+            <ul>
+                <li>Phủ lớp sơn bảo vệ.</li>
+                <li>Mài kỹ để bề mặt sáng bóng.</li>
+            </ul>
+        </div>
+        <div class="process-card fade">
+            <div class="step-number">06</div>
+            <h3>Hoàn thiện</h3>
+            <ul>
+                <li>Kiểm tra lỗi (nứt, bong tróc…).</li>
+                <li>Chỉnh sửa và hoàn tất tác phẩm.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2>🎥 Phóng sự Trăm năm sơn mài Tương Bình Hiệp</h2>
+    <div class="video fade">
+        <iframe width="100%" height="100%" src="c:\Users\admin\Downloads\Phóng sự Trăm năm sơn mài Tương Bình Hiệp _ K22 VOV Vollege - (360p) (1).mp4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+</section>
+
+<footer>
+    <p>&copy; 2026 Nhóm Khánh - Tuệ - Lam - Phương - Sơn mài Tương Bình Hiệp</p>
+</footer>
+
+<script>
+const fades = document.querySelectorAll('.fade');
+const options = { threshold: 0.1 };
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('show');
+        }
+    });
+}, options);
+fades.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
